@@ -1,0 +1,16 @@
+{
+  "provider": "deepseek",
+  "temperature": 0.3,
+  "maxTokens": 8192,
+  "aiPreviewCacheSize": 5,
+  "deepseek": {
+    "apiKey": "",
+    "baseUrl": "https://api.deepseek.com/chat/completions",
+    "model": "deepseek-chat"
+  },
+  "volcengine": {
+    "apiKey": "",
+    "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
+    "model": ""
+  }
+}

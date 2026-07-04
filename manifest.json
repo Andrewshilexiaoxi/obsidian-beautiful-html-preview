@@ -1,0 +1,9 @@
+{
+  "id": "beautiful-html-preview",
+  "name": "Beautiful HTML Preview",
+  "version": "0.1.0",
+  "minAppVersion": "1.5.0",
+  "description": "Convert the current Obsidian note into a polished, readable HTML preview.",
+  "author": "Andrew & Codex",
+  "isDesktopOnly": false
+}
