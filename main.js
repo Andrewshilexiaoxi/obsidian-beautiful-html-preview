@@ -12,11 +12,12 @@ const {
 
 const VIEW_TYPE = "beautiful-html-preview-view";
 const EXPORT_FOLDER = "03. 🟤 表达 Present/ai-outputs/beautiful-html";
-const WEBIFIED_RENDER_VERSION = "2026-07-04-smart-list-v2";
+const WEBIFIED_RENDER_VERSION = "2026-07-07-full-coverage-v1";
+const POLISHED_RENDER_VERSION = "2026-07-05-polished-layout-v1";
 const DEFAULT_SETTINGS = {
   provider: "deepseek",
   temperature: 0.3,
-  maxTokens: 8192,
+  maxTokens: 16000,
   aiPreviewCacheSize: 5,
   polishPrompt: defaultPolishPrompt(),
   webifyPrompt: defaultWebifyPrompt(),
@@ -408,7 +409,7 @@ module.exports = class BeautifulHtmlPreviewPlugin extends Plugin {
     const config = this.getActiveApiConfig();
     const signature = [
       mode,
-      WEBIFIED_RENDER_VERSION,
+      mode === "web" ? WEBIFIED_RENDER_VERSION : POLISHED_RENDER_VERSION,
       file.path,
       hashString(markdown),
       this.settings.provider,
@@ -483,8 +484,8 @@ module.exports = class BeautifulHtmlPreviewPlugin extends Plugin {
   <title>${escapeHtml(meta.title)}</title>
   <style>${documentCss()}</style>
 </head>
-<body>
-  <main class="page">
+<body class="${options.ai ? "ai-polished" : "quick-preview"}">
+  <main class="page ${options.ai ? "page-polished" : "page-quick"}">
     <header class="hero">
       <div class="kicker">${options.ai ? "AI Polished Note" : "Obsidian Note"} · Beautiful HTML</div>
       <h1>${escapeHtml(meta.title)}</h1>
@@ -607,7 +608,7 @@ class BeautifulHtmlPreviewSettingTab extends PluginSettingTab {
       .setDesc("文档越长需要越大。太小可能导致 AI 输出被截断。")
       .addText((text) => {
         text
-          .setPlaceholder("8192")
+          .setPlaceholder("16000")
           .setValue(String(this.plugin.settings.maxTokens))
           .onChange(async (value) => {
             const parsed = parseInt(value, 10);
@@ -736,15 +737,25 @@ function mergeSettings(defaults, saved) {
 
 function defaultPolishPrompt() {
   return [
-    "你是一个面向 Obsidian 知识库的中文 Markdown 编辑器。",
-    "任务：把用户提供的 Obsidian Markdown 润色为更适合 HTML 网页阅读的 Markdown，再交给插件渲染。",
-    "必须遵守：",
-    "1. 信息全覆盖，不删除事实、链接、清单项、日期、文件路径、数字、引用和例子。",
-    "2. 可以优化标题、段落顺序、分组、过长句、过密列表和小标题，让页面更清楚、更耐看。",
+    "你是一个中文 Markdown 内容编辑和轻量版面策划师。",
+    "任务：把用户提供的 Obsidian Markdown 做成“第二档 AI 润色预览”：比普通刷新更清楚、更好看、更有结构，但不要变成完整网页策划稿。",
+    "",
+    "润色程度：中度主动编辑。",
+    "1. 不只是改错别字。你需要主动判断原文框架是否松散，并适度重组标题、段落、小节和列表。",
+    "2. 如果一段里出现多个项目点、并列点、流程点、优缺点、功能点、原因点，请拆成自然分行的列表或小标题段落，不要堆成一整段。",
+    "3. 可以合并重复表达、改顺长句、补出清晰小标题、调整段落顺序，让阅读路径更顺。",
+    "4. 可以把特别关键的一句话整理为简短 blockquote，但不要大量使用夸张引用，不要做成第三档那种网页化 JSON/卡片页面。",
+    "",
+    "内容边界：",
+    "1. 信息必须全覆盖，不删除事实、链接、清单项、日期、数字、引用、例子、待办和结论。",
+    "2. 不编造原文没有的新事实，不添加空泛鸡汤。",
     "3. 保留 Obsidian 内链、Markdown 链接、图片、表格、代码块、callout、任务列表。",
-    "4. 不编造新事实，不添加原文没有的结论。",
-    "5. 不输出解释，不输出前后寒暄，只输出润色后的 Markdown 正文。",
-    "6. 如果遇到难以改写的特殊语法，原样保留。",
+    "4. 文件路径和图片引用要保留在 Markdown 语法里，但不要把路径单独改写成正文说明。",
+    "",
+    "输出要求：",
+    "1. 只输出润色后的 Markdown 正文。",
+    "2. 不输出解释，不输出前后寒暄，不用代码块包裹。",
+    "3. 目标效果：像一篇经过编辑整理的清爽文章，而不是原文的机械复刻。",
   ].join("\n");
 }
 
@@ -752,10 +763,38 @@ function defaultWebifyPrompt() {
   return [
     "你是一个顶级中文网页内容策划师、信息架构师和 Obsidian Markdown 整理专家。",
     "任务：把用户提供的 Obsidian Markdown 转换为适合高级 HTML 页面渲染的结构化 JSON 数据。",
-    "设计目标：页面要比普通文章更丰富，具有清晰层次、分栏、卡片、流程、FAQ、重点区块等网页化结构；风格应简约、耐看、现代、克制。",
-    "内容要求：必须全面覆盖原文档的所有要点信息，不得遗漏事实、日期、数字、文件路径、链接、例子、结论、待办、清单项、表格信息和引用信息。",
-    "改写要求：可以深度优化语法、措辞、标题、段落顺序和分组，让内容更适合网页阅读；不得编造原文没有的新事实。",
-    "链接要求：保留 Obsidian 内链、Markdown 链接、图片和附件路径。链接可保留为 Markdown 链接或 Obsidian wikilink。",
+    "",
+    "核心原则：网页化是“重排、改写、增强可读性”，不是“摘要、删减、只保留重点”。",
+    "",
+    "设计目标：",
+    "1. 页面要比普通文章更丰富，具有清晰层次、分栏、卡片、流程、FAQ、重点区块、细节区块等网页化结构。",
+    "2. 风格应简约、耐看、现代、克制，尽可能贴合 HTML 网页阅读习惯。",
+    "3. 可以大胆调整标题、段落顺序、分组、语气和呈现方式，让它更像一篇真正的网页文章。",
+    "",
+    "绝对内容要求：",
+    "1. 必须全面覆盖原文档的所有核心内容和细节内容，不得省略事实、日期、数字、链接、例子、结论、待办、清单项、表格信息、引用信息、文件名和附件引用。",
+    "2. 不允许为了美观而删掉正文主体。美观只能通过重排、分组、改写、拆段、列表化、卡片化实现，不能通过删减实现。",
+    "3. 如果原文是外刊精读、句子解析、英语学习材料、试卷解析、错题整理、教程步骤、课堂讲义，所有逐句解析、题目解析、答案解析、词汇讲解、语法点、例句和步骤必须逐项保留。",
+    "4. 外刊精读尤其注意：每一个被解析的英文句子、对应中文解释、词汇/短语、语法结构、长难句分析、参考译文、要点解析都必须出现在输出 JSON 中，不能只保留导语或总结。",
+    "5. 如果原文某一部分很长，就为它创建更多 section 或更多 items；不要把长内容压缩成一句概括。",
+    "6. 对于原文中的 H2/H3/H4 层级，原则上都要在输出中有对应的 section、item 或正文段落承接，不能整节丢失。",
+    "",
+    "改写要求：",
+    "1. 可以深度优化语法、措辞、标题、段落顺序和分组，让内容更适合网页阅读。",
+    "2. 可以把冗长段落拆成项目点、步骤、卡片或 FAQ。",
+    "3. 可以把口语化或草稿感表达改成更清楚、更适合发布的网页表达。",
+    "4. 不得编造原文没有的新事实，不得添加空泛结论，不得把不确定内容写成确定事实。",
+    "",
+    "链接和媒体要求：",
+    "1. 保留 Obsidian 内链、Markdown 链接、图片、视频、音频和附件路径。",
+    "2. 链接可保留为 Markdown 链接或 Obsidian wikilink。",
+    "3. 媒体不要集中堆到最后，应尽量放在与原文语义对应的 section 附近。",
+    "",
+    "输出长度策略：",
+    "1. sections 不设固定上限。短文可 4-8 个 section，长文可以 10-30 个 section，按原文信息量决定。",
+    "2. 不要因为 JSON 很长就省略内容。宁可输出更多 text section，也不要丢内容。",
+    "3. 如果某部分不适合卡片化，就用 type=text 完整承载。",
+    "",
     "输出要求：只输出 JSON，不要解释，不要寒暄，不要用代码块包裹。",
     "JSON schema：",
     "{",
@@ -773,7 +812,8 @@ function defaultWebifyPrompt() {
     '    {"type":"text","anchor":"detail","title":"普通区块标题","intro":"导语","body":"正文"}',
     "  ]",
     "}",
-    "sections 数量建议 4 到 8 个。每个 section 的 anchor 使用英文小写、数字或短横线。",
+    "每个 section 的 anchor 使用英文小写、数字或短横线。",
+    "最终自检：输出前逐项检查原文每个主要标题、每个解析句子、每个清单、每个步骤和每个链接是否都已经进入 JSON；如有遗漏，补进 sections。",
   ].join("\n");
 }
 
@@ -860,7 +900,7 @@ function renderWebSection(section, index, mediaItems = []) {
       return `<article><h3>${renderInline(item.title)}</h3>${renderTextBody(item.body)}${renderMediaStrip(media, "inline-media")}</article>`;
     }).join("");
     const remainingMedia = mediaItems.filter((item) => !used.has(item.src));
-    return `<section id="${escapeHtml(section.anchor)}" class="web-section split-section">${commonHead}<div class="split-grid"><div class="split-main">${renderBlocks(section.body)}${renderMediaStrip(remainingMedia, "section-media")}${section.quote ? `<blockquote>${renderInline(section.quote)}</blockquote>` : ""}</div><div class="mini-grid">${items}</div></div></section>`;
+    return `<section id="${escapeHtml(section.anchor)}" class="web-section split-section">${commonHead}<div class="split-grid"><div class="split-main">${renderBlocks(section.body)}${renderMediaStrip(remainingMedia, "section-media")}${renderInsightNote(section.quote)}</div><div class="mini-grid">${items}</div></div></section>`;
   }
   if (section.type === "cards") {
     const itemMedia = assignMediaToItems(section.items, mediaItems);
@@ -873,7 +913,7 @@ function renderWebSection(section, index, mediaItems = []) {
     return `<section id="${escapeHtml(section.anchor)}" class="web-section steps-section">${commonHead}<div class="steps">${steps}</div></section>`;
   }
   if (section.type === "quote") {
-    return `<section id="${escapeHtml(section.anchor)}" class="web-section quote-section">${commonHead}<blockquote>${renderBlocks(section.body || section.quote)}</blockquote>${renderMediaStrip(mediaItems, "section-media")}</section>`;
+    return `<section id="${escapeHtml(section.anchor)}" class="web-section quote-section">${commonHead}${renderInsightNote(section.body || section.quote, "重点洞察")}${renderMediaStrip(mediaItems, "section-media")}</section>`;
   }
   if (section.type === "faq") {
     const itemMedia = assignMediaToItems(section.items, mediaItems);
@@ -881,6 +921,12 @@ function renderWebSection(section, index, mediaItems = []) {
     return `<section id="${escapeHtml(section.anchor)}" class="web-section faq-section">${commonHead}<div class="faq-list">${faqs}</div></section>`;
   }
   return `<section id="${escapeHtml(section.anchor)}" class="web-section text-section">${commonHead}<div class="text-panel">${renderBlocks(section.body)}${renderMediaStrip(mediaItems, "section-media")}</div></section>`;
+}
+
+function renderInsightNote(text, label = "轻量摘记") {
+  const value = String(text || "").trim();
+  if (!value) return "";
+  return `<aside class="insight-note"><span>${escapeHtml(label)}</span><div>${renderBlocks(value)}</div></aside>`;
 }
 
 function renderBlocks(text) {
@@ -900,13 +946,20 @@ function renderTextBody(text) {
 function renderSmartParagraph(text) {
   const normalized = normalizeParagraphSpacing(text);
   const numbered = splitNumberedPoints(normalized);
-  if (!numbered) return `<p>${renderInline(normalized)}</p>`;
+  if (numbered) return renderSmartList(numbered);
 
-  const intro = numbered.intro ? `<p>${renderInline(numbered.intro)}</p>` : "";
-  const items = numbered.items
+  const semantic = splitSemanticPoints(normalized);
+  if (semantic) return renderSmartList(semantic, "semantic-list");
+
+  return `<p>${renderInline(normalized)}</p>`;
+}
+
+function renderSmartList(list, extraClass = "") {
+  const intro = list.intro ? `<p>${renderInline(list.intro)}</p>` : "";
+  const items = list.items
     .map((item) => `<li><span>${escapeHtml(item.marker)}</span><div>${renderInline(item.body)}</div></li>`)
     .join("");
-  return `<div class="smart-list">${intro}<ol>${items}</ol></div>`;
+  return `<div class="smart-list${extraClass ? ` ${extraClass}` : ""}">${intro}<ol>${items}</ol></div>`;
 }
 
 function splitNumberedPoints(text) {
@@ -935,6 +988,44 @@ function splitNumberedPoints(text) {
     intro: text.slice(0, matches[0].index).trim(),
     items,
   };
+}
+
+function splitSemanticPoints(text) {
+  const markerPattern = /(^|[\s。；;])(?:\*\*)?([A-Za-z0-9\u4e00-\u9fa5][A-Za-z0-9\u4e00-\u9fa5\s/+-]{1,22}?)[：:](?:\*\*)?\s*/g;
+  const matches = Array.from(text.matchAll(markerPattern))
+    .filter((match) => isSemanticLabel(match[2]));
+  if (matches.length < 2) return null;
+
+  const items = matches.map((match, index) => {
+    const markerStart = match.index + match[1].length;
+    const bodyStart = markerStart + match[0].slice(match[1].length).length;
+    const bodyEnd = index + 1 < matches.length ? matches[index + 1].index : text.length;
+    return {
+      marker: cleanSemanticLabel(match[2]),
+      body: text.slice(bodyStart, bodyEnd).replace(/^[。；;，,\s]+/, "").trim(),
+    };
+  }).filter((item) => item.marker && item.body);
+
+  if (items.length < 2) return null;
+  return {
+    intro: text.slice(0, matches[0].index).trim(),
+    items,
+  };
+}
+
+function isSemanticLabel(label) {
+  const text = cleanSemanticLabel(label);
+  if (text.length < 2 || text.length > 18) return false;
+  if (/[。；;，,！？?!()[\]{}<>]/.test(text)) return false;
+  if (/^(http|https|file|app|obsidian|png|jpg|jpeg|gif|webp|svg|mp4)$/i.test(text)) return false;
+  const meaningfulChars = text.match(/[\u4e00-\u9fa5A-Za-z]/g) || [];
+  return meaningfulChars.length >= 2;
+}
+
+function cleanSemanticLabel(label) {
+  return stripMarkdownInline(String(label || ""))
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 function normalizeParagraphSpacing(text) {
@@ -995,7 +1086,7 @@ function extractMediaItems(markdown, sourceFile, app) {
       const [targetPart, captionPart] = raw.split("|");
       const target = cleanMediaTarget(targetPart);
       addMediaItem(items, seen, addMediaContext(
-        resolveMediaItem(target, captionPart || target, sourceFile, app),
+        resolveMediaItem(target, captionPart || "", sourceFile, app),
         currentHeading,
         currentSubheading,
         lineIndex
@@ -1003,7 +1094,7 @@ function extractMediaItems(markdown, sourceFile, app) {
     }
 
     for (const match of line.matchAll(/!\[([^\]]*)\]\(([^)]+)\)/g)) {
-      const caption = match[1] || match[2];
+      const caption = match[1] || "";
       const target = cleanMediaTarget(match[2]);
       addMediaItem(items, seen, addMediaContext(
         resolveMediaItem(target, caption, sourceFile, app),
@@ -1138,21 +1229,35 @@ function renderMediaStrip(items, className) {
 }
 
 function renderMediaFigure(item, className) {
+  const caption = cleanMediaCaption(item);
+  const alt = caption || genericMediaAlt(item);
   const media = item.kind === "video"
     ? `<video controls playsinline src="${escapeHtml(item.src)}"></video>`
     : item.kind === "audio"
       ? `<audio controls src="${escapeHtml(item.src)}"></audio>`
-      : `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(cleanMediaCaption(item))}" loading="lazy">`;
-  const caption = cleanMediaCaption(item);
+      : `<img src="${escapeHtml(item.src)}" alt="${escapeHtml(alt)}" loading="lazy">`;
   return `<figure class="${escapeHtml(className)}">${media}${caption ? `<figcaption>${renderInline(caption)}</figcaption>` : ""}</figure>`;
 }
 
 function cleanMediaCaption(item) {
   const caption = stripMarkdownInline(String(item.caption || ""));
-  if (!caption || /^image$/i.test(caption) || /^https?:\/\//i.test(caption)) {
-    return item.kind === "video" ? "视频" : item.kind === "audio" ? "音频" : "截图";
-  }
+  if (!caption || isGenericMediaCaption(caption, item)) return "";
   return caption;
+}
+
+function genericMediaAlt(item) {
+  return item.kind === "video" ? "视频" : item.kind === "audio" ? "音频" : "图片";
+}
+
+function isGenericMediaCaption(caption, item) {
+  const text = String(caption || "").trim();
+  if (!text) return true;
+  if (/^(image|img|screenshot|screen shot|截图|图片|视频|音频)$/i.test(text)) return true;
+  if (/^(https?:\/\/|app:\/\/|file:\/\/)/i.test(text)) return true;
+  if (/[\\/]/.test(text) && /\.(png|jpe?g|gif|webp|svg|avif|heic|mp4|mov|m4v|webm|mp3|m4a|wav|flac|aac)(?:$|[?#])/i.test(text)) return true;
+  if (/^\S+\.(png|jpe?g|gif|webp|svg|avif|heic|mp4|mov|m4v|webm|mp3|m4a|wav|flac|aac)$/i.test(text)) return true;
+  if (item?.target && text === item.target) return true;
+  return false;
 }
 
 function hashString(value) {
@@ -1487,6 +1592,94 @@ img {
   border-radius: 8px;
   box-shadow: 0 16px 42px rgba(38, 30, 24, 0.14);
 }
+.ai-polished {
+  --paper: #f4f6f1;
+  --panel: #fffdf7;
+  --line: #dce6dc;
+  --accent: #1f7a68;
+  --accent-2: #9b6a2d;
+  --accent-3: #d9c76b;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(228, 211, 112, 0.18), transparent 28%),
+    linear-gradient(180deg, #fbfcf8 0%, #f2f6f1 48%, #eef3ed 100%);
+}
+.ai-polished .page {
+  width: min(100%, 1120px);
+}
+.ai-polished .hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 34px 0 30px;
+  border-bottom: 1px solid rgba(31,122,104,0.22);
+}
+.ai-polished .kicker {
+  display: inline-flex;
+  width: fit-content;
+  border: 1px solid rgba(31,122,104,0.18);
+  border-radius: 999px;
+  padding: 5px 11px;
+  background: rgba(255,255,255,0.68);
+  color: var(--accent);
+}
+.ai-polished h1 {
+  font-size: clamp(34px, 5.2vw, 62px);
+}
+.ai-polished .meta span {
+  background: rgba(255,255,255,0.7);
+}
+.ai-polished .summary {
+  max-width: 820px;
+  border-left: 3px solid rgba(31,122,104,0.45);
+  padding-left: 16px;
+  color: #48564f;
+}
+.ai-polished .toc {
+  border-color: rgba(31,122,104,0.15);
+  background: rgba(255,255,255,0.78);
+  box-shadow: 0 16px 46px rgba(42,72,58,0.08);
+}
+.ai-polished .content {
+  border-color: rgba(31,122,104,0.14);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,0.88), rgba(255,253,247,0.96)),
+    var(--panel);
+  box-shadow: 0 20px 58px rgba(42,72,58,0.1);
+}
+.ai-polished .content h2 {
+  margin: 44px 0 18px;
+  padding: 16px 18px;
+  border: 1px solid rgba(31,122,104,0.13);
+  border-left: 5px solid var(--accent);
+  border-radius: 8px;
+  background: #f3faf5;
+  font-size: 28px;
+}
+.ai-polished .content h3 {
+  display: inline-flex;
+  margin-top: 30px;
+  border-bottom: 2px solid rgba(217,199,107,0.55);
+  color: #1f5f55;
+}
+.ai-polished .list-panel {
+  padding: 18px 20px 18px 26px;
+  border-color: rgba(31,122,104,0.14);
+  background: #f6fbf6;
+}
+.ai-polished blockquote {
+  border-left-width: 4px;
+  border-left-color: var(--accent);
+  background: #edf8f1;
+}
+.ai-polished .pull-quote {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", sans-serif;
+  font-size: 17px;
+  font-weight: 750;
+}
+.ai-polished img {
+  box-shadow: 0 18px 48px rgba(42,72,58,0.12);
+}
 hr {
   margin: 36px 0;
   border: 0;
@@ -1715,16 +1908,43 @@ main {
   border-radius: 8px;
   background: var(--paper);
 }
-.split-main blockquote,
-.quote-section blockquote {
+.insight-note {
+  position: relative;
   margin: 24px 0 0;
-  padding: 20px 22px;
-  border-left: 5px solid var(--green);
+  padding: 18px 20px 18px 24px;
+  border: 1px solid rgba(30,156,104,0.16);
   border-radius: 8px;
-  background: #f2fbf5;
-  color: #243f34;
-  font-size: 18px;
-  font-weight: 800;
+  background:
+    linear-gradient(90deg, rgba(30,156,104,0.12), rgba(30,156,104,0) 38%),
+    rgba(248,252,249,0.94);
+  color: #263b34;
+}
+.insight-note::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18px;
+  bottom: 18px;
+  width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #28b47a, #92d6b8);
+}
+.insight-note > span {
+  display: inline-flex;
+  margin-bottom: 10px;
+  color: var(--green);
+  font-size: 12px;
+  font-weight: 900;
+}
+.insight-note p {
+  margin: 0;
+  color: #2d443b;
+  font-size: 17px;
+  line-height: 1.9;
+  font-weight: 650;
+}
+.insight-note p + p {
+  margin-top: 10px;
 }
 .mini-grid,
 .card-grid {
@@ -1798,6 +2018,28 @@ main {
 .smart-list li > div {
   min-width: 0;
 }
+.semantic-list ol {
+  gap: 12px;
+}
+.semantic-list li {
+  grid-template-columns: minmax(88px, auto) minmax(0, 1fr);
+  align-items: start;
+  padding: 14px 15px;
+  background: rgba(255,255,255,0.72);
+}
+.semantic-list li > span {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  padding: 5px 10px;
+  border: 1px solid rgba(30,156,104,0.18);
+  border-radius: 999px;
+  background: #eefaf3;
+  white-space: nowrap;
+}
+.semantic-list li > div {
+  padding-top: 2px;
+}
 .cards-section .card-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -1828,11 +2070,9 @@ main {
   font-size: 12px;
   font-weight: 900;
 }
-.quote-section blockquote {
+.quote-section .insight-note {
   margin: 0;
-  font-family: "Songti SC", "Noto Serif SC", STSong, serif;
-  font-size: clamp(22px, 2.8vw, 34px);
-  line-height: 1.42;
+  max-width: 920px;
 }
 .faq-list {
   display: grid;

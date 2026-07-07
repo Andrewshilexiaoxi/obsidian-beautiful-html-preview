@@ -3,24 +3,30 @@
 把当前 Obsidian Markdown 笔记一键转换成更耐看的 HTML 预览。插件提供三档预览：
 
 - **快速预览**：不调用 AI，直接把当前 Markdown 渲染成美观 HTML。
-- **AI 润色预览**：调用 DeepSeek 或火山引擎，对原文做文字润色和结构优化，再预览。
-- **AI 网页化预览**：把笔记整理成更像网页文章的布局，支持 Hero、导航、卡片、步骤、重点面板、FAQ、图片/视频按上下文嵌入。
+- **AI 润色预览**：调用 DeepSeek 或火山引擎，对原文做中度润色、结构整理和阅读版式优化，再预览。
+- **AI 网页化预览**：把笔记整理成更像网页文章的布局，支持 Hero、导航、卡片、步骤、重点面板、FAQ、图片/视频按上下文嵌入；会进行更贴合 HTML 的措辞和结构适配，但不应省略原文核心内容。
 
 > 插件仍以 Markdown 为源文件。预览只在 Obsidian 内临时显示，不会改写原始笔记。
 
 ## 效果预览
 
-### AI 润色预览
+### 第一档：快速预览
+
+不调用 AI，直接把当前 Markdown 渲染成更耐看的 HTML 文章版式。
+
+![快速预览](assets/screenshots/quick-preview.jpg)
+
+### 第二档：AI 润色预览
+
+在快速预览的基础上调用 AI，对标题、段落、项目点和表达方式做中度整理，让文章更清楚、更适合阅读，但不改成完整网页策划稿。
 
 ![AI 润色预览](assets/screenshots/ai-polish-preview.jpg)
 
-### AI 网页化预览
+### 第三档：AI 网页化预览
 
-![AI 网页化 Hero](assets/screenshots/webified-hero.jpg)
+进行更高级的网页化重排：Hero、导航、卡片、步骤、重点洞察、FAQ、媒体上下文嵌入等都会自动组织，同时要求完整保留原文核心内容和细节。
 
-### 图片按上下文出现在对应内容附近
-
-![上下文媒体与分点布局](assets/screenshots/webified-sections.jpg)
+![AI 网页化预览](assets/screenshots/ai-webify-preview.jpg)
 
 ## 功能特点
 
@@ -100,7 +106,7 @@
 {
   "provider": "deepseek",
   "temperature": 0.3,
-  "maxTokens": 8192,
+  "maxTokens": 16000,
   "aiPreviewCacheSize": 5,
   "deepseek": {
     "apiKey": "",
