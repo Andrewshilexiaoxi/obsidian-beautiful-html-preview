@@ -1,50 +1,58 @@
-# Beautiful HTML Preview for Obsidian
+# Document to HTML for Obsidian
 
-把当前 Obsidian Markdown 笔记一键转换成更耐看的 HTML 预览。插件提供三档预览：
+把当前 Obsidian Markdown 笔记转换成更耐看的 HTML 学习与阅读页面。插件以原 Markdown 为源文件，预览、编辑和 AI 结果都在 Obsidian 内完成，不会默认改写原始笔记。
 
-- **快速预览**：不调用 AI，直接把当前 Markdown 渲染成美观 HTML。
-- **AI 润色预览**：调用 DeepSeek 或火山引擎，对原文做中度润色、结构整理和阅读版式优化，再预览。
-- **AI 网页化预览**：把笔记整理成更像网页文章的布局，支持 Hero、导航、卡片、步骤、重点面板、FAQ、图片/视频按上下文嵌入；会进行更贴合 HTML 的措辞和结构适配，但不应省略原文核心内容。
+## 主要功能
 
-> 插件仍以 Markdown 为源文件。预览只在 Obsidian 内临时显示，不会改写原始笔记。
+- **常规预览**：不调用 AI，直接把 Markdown 渲染成完整 HTML。
+- **轻度优化**：调用 DeepSeek，整理标题、段落、列表和阅读节奏。
+- **教材精读样式**：以英文原句、中文翻译、重点词汇和解析为核心的双栏学习页面。
+- **AI 精读**：只审校精读页面中缺失或不完整的内容，尽量避免重复生成。
+- **单句 AI 长难句解析**：点击句子旁的 AI 按钮，按需生成结构解析、主干、语法成分和参考译文。
+- **AI 连续提问**：从句末“问”按钮打开固定在右侧的对话框，支持围绕当前句子连续追问。
+- **动态句子连线**：对话框与对应句子之间保持动态虚线连接；句子离开视口时，连接点可以把它滚回视线。
+- **保存到本句**：把多轮问答压缩成不重复的“要点提示”，插入当前句子的译文下方。
+- **本地缓存恢复**：AI 解析结果和已添加的知识点保存在本地插件数据中，关闭并重开预览时自动恢复，避免重复消耗 token。
+- **从 Markdown 重新生成**：按原 Markdown 重新生成一次干净页面，不恢复 AI 附加内容，但保留本地缓存，方便稍后恢复。
+- **HTML 编辑与导出**：支持在 Obsidian 内编辑当前 HTML，并导出独立 HTML 或 PDF。
+- 支持 Obsidian 内链、Markdown 链接、图片、视频、音频、表格、代码块和 callout。
 
 ## 效果预览
 
-### 第一档：快速预览
+### 常规预览
 
-不调用 AI，直接把当前 Markdown 渲染成更耐看的 HTML 文章版式。
+不调用 AI，直接把当前 Markdown 渲染成更清晰的 HTML 文章版式。
 
 ![快速预览](assets/screenshots/quick-preview.jpg)
 
-### 第二档：AI 润色预览
+### AI 预览
 
-在快速预览的基础上调用 AI，对标题、段落、项目点和表达方式做中度整理，让文章更清楚、更适合阅读，但不改成完整网页策划稿。
+轻度优化和 AI 精读会在保留原文核心内容的前提下，改善层次、版式和学习信息。
 
 ![AI 润色预览](assets/screenshots/ai-polish-preview.jpg)
 
-### 第三档：AI 网页化预览
+![AI 精读预览](assets/screenshots/ai-webify-preview.jpg)
 
-进行更高级的网页化重排：Hero、导航、卡片、步骤、重点洞察、FAQ、媒体上下文嵌入等都会自动组织，同时要求完整保留原文核心内容和细节。
+### AI 连续提问
 
-![AI 网页化预览](assets/screenshots/ai-webify-preview.jpg)
+句末“问”按钮会在右侧打开对话框。输入问题后可以连续追问，回答从第一行开始显示；对话框会通过动态连接线与当前句子保持关联。
 
-## 功能特点
+![句末连续提问按钮](assets/screenshots/ai-chat-button.jpg)
 
-- 一键从当前 Markdown 生成 HTML 预览。
-- 在 Obsidian 内部以自定义视图打开，无需生成永久 HTML 文件。
-- 支持导出 HTML 到 vault 内指定目录。
-- 支持 Obsidian 内链、Markdown 链接、图片、视频、音频、表格、代码块、callout。
-- AI 预览支持内存缓存，重复打开同一篇内容时可复用结果，减少 token 消耗。
-- 关闭预览页会清理 iframe 与 DOM，但当前运行期间的 AI 预览缓存会保留。
-- 支持 DeepSeek 与火山引擎等 OpenAI 兼容接口。
-- AI 提示词可在插件设置中自定义。
+![连续提问输入框](assets/screenshots/ai-chat-input.jpg)
 
-## 安装方式
+![连续提问回答](assets/screenshots/ai-chat-answer.jpg)
+
+点击“保存到本句”后，系统会把问答精简总结为“要点提示”，直接放到当前句子的译文下面。
+
+![保存为本句要点提示](assets/screenshots/ai-chat-key-points.jpg)
+
+## 安装
 
 ### 手动安装
 
-1. 下载本仓库。
-2. 把整个文件夹放到你的 Obsidian vault：
+1. 下载或克隆本仓库。
+2. 把整个文件夹放到 Obsidian vault：
 
    ```text
    .obsidian/plugins/beautiful-html-preview/
@@ -58,78 +66,71 @@
    styles.css
    ```
 
-4. 重启 Obsidian，或在设置里刷新第三方插件。
-5. 在 `设置 -> 第三方插件` 中启用 `Beautiful HTML Preview`。
+4. 重启 Obsidian，或在设置中刷新第三方插件。
+5. 在 `设置 -> 第三方插件` 中启用 `Document to HTML`。
 
 ## 使用方式
 
 打开任意 Markdown 笔记后，可以：
 
-- 点击左侧 ribbon 的闪光按钮。
-- 或在命令面板中运行 `将当前文档转换为美观 HTML`。
+- 点击左侧 ribbon 的 `Document to HTML` 图标。
+- 或在命令面板中运行以下命令：
+  - `Document to HTML: Normal preview`
+  - `Document to HTML: Light polish (requires API Key)`
+  - `Document to HTML: Study layout`
+  - `Document to HTML: AI reading (requires API Key)`
+  - `Document to HTML: Export current HTML`
 
 预览页顶部提供：
 
-- `刷新`
-- `AI 润色预览`
-- `AI 网页化预览`
+- `常规预览`
+- `轻度优化`
+- `教材精读样式`
+- `AI 精读`
+- `从 Markdown 重新生成`
+- `编辑 HTML`
 - `导出 HTML`
 
 ## AI 设置
 
-普通快速预览不需要 API Key。
+普通预览和教材精读样式不需要 API Key。轻度优化、AI 精读、单句解析和连续提问需要在插件设置中填写：
 
-如果要使用 `AI 润色预览` 或 `AI 网页化预览`，请在插件设置中填写：
-
-- 服务商：DeepSeek / 火山引擎
-- API Key
+- DeepSeek API Key
 - Base URL
 - 模型名
 - 最大输出 tokens
-- 润色提示词 / 网页化提示词
+- 轻度优化提示词
+- AI 精读提示词
+- 单句 AI 长难句解析提示词
+- AI 连续提问 System Prompt
 
-### 安全说明
+连续提问的默认身份是“资深英语语法老师”，会结合当前句子、已有解析和本轮问答历史回答词汇用法、短语搭配、句子结构及背景知识问题。
 
-真实 API Key 只会保存在你本地 Obsidian 插件数据文件里：
+## 本地数据与安全
+
+真实 API Key 和 AI 缓存只保存在本地 Obsidian 插件数据文件：
 
 ```text
 .obsidian/plugins/beautiful-html-preview/data.json
 ```
 
-本仓库刻意不包含 `data.json`。请不要把自己的 `data.json` 提交到 GitHub。
+本仓库不包含 `data.json`，也不应把它提交到 GitHub。仓库中的 `data.example.json` 只用于说明配置字段，不包含真实密钥。
 
-仓库中提供的 `data.example.json` 只用于说明字段结构，不包含任何真实密钥。
+本地缓存与 Markdown 内容哈希关联。如果原 Markdown 发生变化，旧的 AI 附加内容不会自动错误地挂到新内容上；缓存仍会保留，用户可以按需重新生成或重新提问。
 
-## 示例配置
+## 开发
 
-```json
-{
-  "provider": "deepseek",
-  "temperature": 0.3,
-  "maxTokens": 16000,
-  "aiPreviewCacheSize": 5,
-  "deepseek": {
-    "apiKey": "",
-    "baseUrl": "https://api.deepseek.com/chat/completions",
-    "model": "deepseek-chat"
-  },
-  "volcengine": {
-    "apiKey": "",
-    "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
-    "model": ""
-  }
-}
-```
-
-## 开发说明
-
-这是一个轻量级 Obsidian 插件，当前没有构建步骤，核心文件是：
+这是一个无需构建步骤的轻量级 Obsidian 插件，核心文件是：
 
 - `main.js`
 - `manifest.json`
 - `styles.css`
 
-修改后可以直接复制到 vault 的插件目录中测试。
+修改后可以直接复制到 vault 的插件目录中测试：
+
+```text
+.obsidian/plugins/beautiful-html-preview/
+```
 
 ## 许可证
 

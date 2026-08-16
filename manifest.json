@@ -1,9 +1,9 @@
 {
   "id": "beautiful-html-preview",
-  "name": "Beautiful HTML Preview",
-  "version": "0.1.1",
+  "name": "Document to HTML",
+  "version": "0.6.0",
   "minAppVersion": "1.5.0",
-  "description": "Convert the current Obsidian note into a polished, readable HTML preview.",
+  "description": "将 Markdown 文档转换为可预览、可编辑和可导出的 HTML，支持翻译、解析、AI 优化与句子连续提问。",
   "author": "Andrew & Codex",
   "isDesktopOnly": false
 }
