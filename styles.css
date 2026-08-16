@@ -51,6 +51,30 @@
   background: var(--interactive-hover);
 }
 
+.beautiful-html-preview-button-exporting,
+.beautiful-html-preview-button-exporting:hover,
+.beautiful-html-preview-button-exporting:disabled {
+  color: var(--text-on-accent);
+  border-color: var(--interactive-accent);
+  background: linear-gradient(105deg, var(--interactive-accent), color-mix(in srgb, var(--interactive-accent) 58%, white), var(--interactive-accent));
+  background-size: 220% 100%;
+  cursor: wait;
+  opacity: 1;
+  animation: beautiful-html-export-progress 1.15s linear infinite;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--interactive-accent) 18%, transparent), 0 4px 14px color-mix(in srgb, var(--interactive-accent) 26%, transparent);
+}
+
+@keyframes beautiful-html-export-progress {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+
+.beautiful-html-preview-button-editing {
+  border-color: var(--interactive-accent);
+  background: var(--background-modifier-hover);
+  color: var(--interactive-accent);
+}
+
 .beautiful-html-preview-frame {
   width: 100%;
   height: 100%;

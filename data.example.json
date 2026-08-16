@@ -1,16 +1,15 @@
 {
   "provider": "deepseek",
-  "temperature": 0.3,
+  "temperature": 0.25,
   "maxTokens": 16000,
-  "aiPreviewCacheSize": 5,
+  "exportFolder": "03. 🟤 表达 Present/ai-outputs/beautiful-html",
   "deepseek": {
     "apiKey": "",
     "baseUrl": "https://api.deepseek.com/chat/completions",
-    "model": "deepseek-chat"
+    "model": "deepseek-v4-flash"
   },
-  "volcengine": {
-    "apiKey": "",
-    "baseUrl": "https://ark.cn-beijing.volces.com/api/v3/chat/completions",
-    "model": ""
-  }
+  "polishPrompt": "",
+  "readingPrompt": "",
+  "sentencePrompt": "",
+  "chatPrompt": ""
 }
